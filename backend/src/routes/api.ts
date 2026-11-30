@@ -11,6 +11,7 @@ import { calculateWages } from '../engine/wageCalculator.js';
 import { extractInfoFromUtterance } from '../engine/infoExtractor.js';
 import {
   buildNextAssistantTurn,
+  determineNextSlot,
   getInitialGreeting,
   getQuickRepliesForSlot,
 } from '../engine/conversationManager.js';
@@ -31,7 +32,7 @@ import type {
   PaymentRecord,
   SessionState,
 } from '../../../shared/types.js';
-import { normalizeLanguage } from '../../../shared/languages.js';
+import { getLanguageMeta, normalizeLanguage } from '../../../shared/languages.js';
 
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'application/pdf']);
 const ALLOWED_EXTS = new Set(['.jpg', '.jpeg', '.png', '.pdf']);
@@ -92,6 +93,9 @@ const languageSchema = z.object({
 const chatMessageSchema = z.object({
   text: z.string().trim().min(1).max(2000),
   editMessageId: z.string().optional(),
+  language: z.enum(['hinglish', 'en', 'hi', 'te', 'or', 'bn', 'ta', 'kn', 'ml', 'mr', 'gu', 'pa', 'ur', 'as', 'sa']).optional(),
+  locale: z.string().trim().min(2).max(20).optional(),
+  languageInstruction: z.string().max(500).optional(),
 });
 
 const workerInfoPatchSchema = z.object({
@@ -249,10 +253,15 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
       return;
     }
     session.language = normalizeLanguage(parsed.data.language);
-    if (session.messages.length === 1 && session.messages[0].role === 'assistant') {
-      session.messages[0].text = getInitialGreeting(session.language);
-      session.messages[0].language = session.language;
-    }
+    session.currentSlot = determineNextSlot(session.workerInfo, session.payments);
+    session.messages = [{
+      id: `msg_${crypto.randomUUID()}`,
+      role: 'assistant',
+      text: getInitialGreeting(session.language),
+      language: session.language,
+      timestamp: new Date().toISOString(),
+    }];
+    session.updatedAt = new Date().toISOString();
     store.saveSession(session);
     res.json(buildFullBundle(session));
   });
@@ -271,6 +280,7 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
     }
 
     const { text, editMessageId } = parsed.data;
+    session.language = normalizeLanguage(parsed.data.language || session.language);
     const extraction = extractInfoFromUtterance(text, session.currentSlot, session.workerInfo);
 
     // Merge extracted fields safely
@@ -310,11 +320,15 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
     const { reply, nextSlot } = buildNextAssistantTurn(session, extraction.extractedFieldNames);
     session.currentSlot = nextSlot;
 
+    const locale = parsed.data.locale || getLanguageMeta(session.language).locale;
+    const languageInstruction = `MANDATORY LANGUAGE RULE: The user's selected language is ${getLanguageMeta(session.language).name} and locale is ${locale}. You MUST write your entire response in this language. Every question, follow-up, greeting, confirmation, explanation and recommendation must use this language. NEVER answer in English unless English is selected.`;
     const optionalPolished = await generateOptionalConversationalPolish(
       cfg,
       session,
       reply,
-      text
+      text,
+      locale,
+      languageInstruction
     );
     const finalReply = optionalPolished || reply;
 

@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { calculateWages } from '../engine/wageCalculator.js';
 import { extractInfoFromUtterance } from '../engine/infoExtractor.js';
 import { parseTransactionText } from '../services/ocrService.js';
+import { buildQuestionForSlot, getInitialGreeting } from '../engine/conversationManager.js';
 import { createApp } from '../server.js';
 
 test('Wage Calculator: Ramesh daily wage scenario (₹600 × 26 - ₹10,000 = ₹5,600)', () => {
@@ -76,6 +77,19 @@ test('Info Extractor: Extracts Hinglish and English worker details', () => {
   const correction = extractInfoFromUtterance('Actually wage is 650 per day', 'completed', {
     agreedWage: 600,
   });
+
+  test('Conversation prompts follow selected English, Hindi, and Telugu languages', () => {
+    const worker = {};
+    const english = buildQuestionForSlot('name', 'en', worker, [], []);
+    const hindi = buildQuestionForSlot('name', 'hi', worker, [], []);
+    const telugu = buildQuestionForSlot('name', 'te', worker, [], []);
+
+    assert.match(english, /what is your name/i);
+    assert.match(hindi, /आपका नाम/);
+    assert.match(telugu, /మీ పేరు/);
+    assert.match(getInitialGreeting('hi'), /नमस्ते/);
+    assert.match(getInitialGreeting('te'), /నమస్కారం/);
+  });
   assert.equal(correction.updatedWorkerInfo.agreedWage, 650);
   assert.equal(correction.isCorrection, true);
 });
@@ -133,10 +147,13 @@ test('End-to-End Backend API: Session, Voice Turn, Wage Calc, File Validation, P
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: 'Mera naam Ramesh hai. Main construction ka kaam Noida mein karta hoon. 600 rupay roz par 26 din kaam kiya aur 10000 mile.',
+        language: 'hi',
+        locale: 'hi-IN',
       }),
     });
     assert.equal(msgRes.status, 200);
     const afterMsg = (await msgRes.json()) as {
+      session: { language: string; messages: Array<{ role: string; text: string }> };
       calculation: { expectedWages: number; totalPaymentsReported: number; potentialUnpaidWages: number };
       analysis: { inconsistencies: string[]; disclaimer: string };
       complaint: { isDraft: boolean; englishDraft: string; hinglishExplanation: string };
@@ -144,9 +161,43 @@ test('End-to-End Backend API: Session, Voice Turn, Wage Calc, File Validation, P
     assert.equal(afterMsg.calculation.expectedWages, 15600);
     assert.equal(afterMsg.calculation.totalPaymentsReported, 10000);
     assert.equal(afterMsg.calculation.potentialUnpaidWages, 5600);
+    assert.equal(afterMsg.session.language, 'hi');
+    assert.match(afterMsg.session.messages.at(-1)?.text || '', /[\u0900-\u097F]/);
     assert.equal(afterMsg.complaint.isDraft, true);
     assert.ok(afterMsg.complaint.englishDraft.includes('5,600'));
     assert.ok(afterMsg.complaint.hinglishExplanation.includes('5,600'));
+
+    // A subsequent turn may select a new language; the new assistant turn and
+    // persisted session both follow it.
+    const switchLanguageRes = await fetch(`${baseUrl}/sessions/${sid}/language`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: 'te' }),
+    });
+    assert.equal(switchLanguageRes.status, 200);
+    const freshTelugu = (await switchLanguageRes.json()) as {
+      session: { language: string; messages: Array<{ role: string; text: string }> };
+    };
+    assert.equal(freshTelugu.session.language, 'te');
+    assert.equal(freshTelugu.session.messages.length, 1);
+    assert.match(freshTelugu.session.messages[0]?.text || '', /[\u0C00-\u0C7F]/);
+
+    const teluguRes = await fetch(`${baseUrl}/sessions/${sid}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: 'Please continue',
+        language: 'te',
+        locale: 'te-IN',
+        languageInstruction: "MANDATORY LANGUAGE RULE: The user's selected language is Telugu and locale is te-IN. You MUST write your entire response in this language. Every question, follow-up, greeting, confirmation, explanation and recommendation must use this language. NEVER answer in English unless English is selected.",
+      }),
+    });
+    assert.equal(teluguRes.status, 200);
+    const teluguBundle = (await teluguRes.json()) as {
+      session: { language: string; messages: Array<{ role: string; text: string }> };
+    };
+    assert.equal(teluguBundle.session.language, 'te');
+    assert.match(teluguBundle.session.messages.at(-1)?.text || '', /[\u0C00-\u0C7F]/);
 
     // 4. Reject invalid disguised file (fake .png with non-PNG magic bytes)
     const fakeForm = new FormData();

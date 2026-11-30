@@ -8,6 +8,7 @@ import type {
   WorkerInfo,
 } from '../types.ts';
 import type { SessionBundle } from '../types.ts';
+import { getLanguageMeta } from '../../../shared/languages.ts';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
@@ -59,10 +60,22 @@ export const apiClient = {
     });
   },
 
-  sendMessage(sessionId: string, text: string, editMessageId?: string): Promise<SessionBundle> {
+  sendMessage(
+    sessionId: string,
+    text: string,
+    language: Language,
+    editMessageId?: string
+  ): Promise<SessionBundle> {
+    const meta = getLanguageMeta(language);
     return requestJson<SessionBundle>(`/sessions/${encodeURIComponent(sessionId)}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ text, editMessageId }),
+      body: JSON.stringify({
+        text,
+        editMessageId,
+        language,
+        locale: meta.locale,
+        languageInstruction: `MANDATORY LANGUAGE RULE: The user's selected language is ${meta.name} and locale is ${meta.locale}. You MUST write your entire response in this language. Every question, follow-up, greeting, confirmation, explanation and recommendation must use this language. NEVER answer in English unless English is selected.`,
+      }),
     });
   },
 

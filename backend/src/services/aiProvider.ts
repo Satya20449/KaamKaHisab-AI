@@ -1,5 +1,26 @@
 import type { Language, SessionState } from '../../../shared/types.js';
 import type { AppConfig } from '../config.js';
+import { getLanguageMeta } from '../../../shared/languages.js';
+
+function matchesSelectedLanguageScript(text: string, language: Language): boolean {
+  const scriptPatterns: Partial<Record<Language, RegExp>> = {
+    hi: /[\u0900-\u097F]/,
+    mr: /[\u0900-\u097F]/,
+    sa: /[\u0900-\u097F]/,
+    te: /[\u0C00-\u0C7F]/,
+    or: /[\u0B00-\u0B7F]/,
+    bn: /[\u0980-\u09FF]/,
+    as: /[\u0980-\u09FF]/,
+    ta: /[\u0B80-\u0BFF]/,
+    kn: /[\u0C80-\u0CFF]/,
+    ml: /[\u0D00-\u0D7F]/,
+    gu: /[\u0A80-\u0AFF]/,
+    pa: /[\u0A00-\u0A7F]/,
+    ur: /[\u0600-\u06FF]/,
+  };
+  const pattern = scriptPatterns[language];
+  return !pattern || pattern.test(text);
+}
 
 /**
  * Optional backend-only LLM phrasing helper.
@@ -10,17 +31,29 @@ export async function generateOptionalConversationalPolish(
   cfg: AppConfig,
   session: SessionState,
   deterministicReply: string,
-  userUtterance: string
+  userUtterance: string,
+  locale = getLanguageMeta(session.language).locale,
+  languageInstruction?: string
 ): Promise<string | null> {
   if (cfg.aiProvider === 'none') {
     return null;
   }
 
-  const langLabel = session.language === 'hinglish' ? 'Hinglish (Hindi in Roman script)' : 'simple English';
+  const languageMeta = getLanguageMeta(session.language);
+  const langLabel = session.language === 'hinglish'
+    ? 'Hinglish (Hindi in Roman script)'
+    : `${languageMeta.name} (${languageMeta.nativeName})`;
+  const mandatoryLanguageRule = languageInstruction ||
+    `MANDATORY LANGUAGE RULE: The user's selected language is ${languageMeta.name} and locale is ${locale}. You MUST write your entire response in this language. Every question, follow-up, greeting, confirmation, explanation and recommendation must use this language. NEVER answer in English unless English is selected.`;
+  const systemPrompt = [
+    'You are KaamKaHisab AI, a respectful wage-dispute preparation assistant.',
+    mandatoryLanguageRule,
+    `Write every response only in ${langLabel}, using its normal script.`,
+    'Never switch to English unless English is the selected language. Preserve exact amounts and facts from the given reply; do not add legal advice or invent facts.',
+  ].join(' ');
   const prompt = [
-    `You are KaamKaHisab AI, a respectful, voice-first wage protection assistant for informal workers in India.`,
-    `Rewrite the following deterministic assistant reply concisely (max 3 short sentences) in natural ${langLabel}.`,
-    `Preserve every exact rupee figure, day count, and question. Never invent facts or legal advice.`,
+    mandatoryLanguageRule,
+    `Rewrite the deterministic assistant reply concisely (maximum 3 short sentences) in natural ${langLabel}.`,
     `Worker said: "${userUtterance}"`,
     `Deterministic reply to preserve: "${deterministicReply}"`,
   ].join('\n');
@@ -33,6 +66,7 @@ export async function generateOptionalConversationalPolish(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.2, maxOutputTokens: 200 },
         }),
@@ -43,7 +77,7 @@ export async function generateOptionalConversationalPolish(
         candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
       };
       const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      return text || null;
+      return text && matchesSelectedLanguageScript(text, session.language) ? text : null;
     }
 
     if (cfg.aiProvider === 'openai' && cfg.openaiApiKey) {
@@ -56,7 +90,10 @@ export async function generateOptionalConversationalPolish(
         },
         body: JSON.stringify({
           model,
-          messages: [{ role: 'user', content: prompt }],
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: prompt },
+          ],
           temperature: 0.2,
           max_tokens: 200,
         }),
@@ -67,7 +104,7 @@ export async function generateOptionalConversationalPolish(
         choices?: Array<{ message?: { content?: string } }>;
       };
       const text = json?.choices?.[0]?.message?.content?.trim();
-      return text || null;
+      return text && matchesSelectedLanguageScript(text, session.language) ? text : null;
     }
   } catch {
     return null;

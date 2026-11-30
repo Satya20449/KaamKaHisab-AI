@@ -57,6 +57,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
       const updated = await apiClient.sendMessage(
         bundle.session.sessionId,
         textToSend,
+        language,
         editingMsgId || undefined
       );
       onUpdateBundle(updated);
