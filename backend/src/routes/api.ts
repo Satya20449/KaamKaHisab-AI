@@ -31,6 +31,7 @@ import type {
   PaymentRecord,
   SessionState,
 } from '../../../shared/types.js';
+import { normalizeLanguage } from '../../../shared/languages.js';
 
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'application/pdf']);
 const ALLOWED_EXTS = new Set(['.jpg', '.jpeg', '.png', '.pdf']);
@@ -80,12 +81,12 @@ function buildFullBundle(session: SessionState) {
 }
 
 const createSessionSchema = z.object({
-  language: z.enum(['en', 'hinglish']).optional().default('en'),
+  language: z.enum(['hinglish', 'en', 'hi', 'te', 'or', 'bn', 'ta', 'kn', 'ml', 'mr', 'gu', 'pa', 'ur', 'as', 'sa']).optional().default('en'),
   demo: z.boolean().optional().default(false),
 });
 
 const languageSchema = z.object({
-  language: z.enum(['en', 'hinglish']),
+  language: z.enum(['hinglish', 'en', 'hi', 'te', 'or', 'bn', 'ta', 'kn', 'ml', 'mr', 'gu', 'pa', 'ur', 'as', 'sa']),
 });
 
 const chatMessageSchema = z.object({
@@ -206,15 +207,16 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
     }
 
     const { language, demo } = parsed.data;
+    const normalizedLanguage = normalizeLanguage(language);
     if (demo) {
       const demoId = `kkh_demo_${crypto.randomUUID()}`;
-      const demoSession = createDemoSessionState(demoId, language);
+      const demoSession = createDemoSessionState(demoId, normalizedLanguage);
       store.saveSession(demoSession);
       res.status(201).json(buildFullBundle(demoSession));
       return;
     }
 
-    const session = store.createSession(language);
+    const session = store.createSession(normalizedLanguage);
     res.status(201).json(buildFullBundle(session));
   });
 
@@ -246,7 +248,7 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
       res.status(400).json({ error: 'Invalid language selection' });
       return;
     }
-    session.language = parsed.data.language;
+    session.language = normalizeLanguage(parsed.data.language);
     if (session.messages.length === 1 && session.messages[0].role === 'assistant') {
       session.messages[0].text = getInitialGreeting(session.language);
       session.messages[0].language = session.language;
@@ -621,7 +623,8 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
         `attachment; filename="KaamKaHisab_Wage_Dispute_Report_${session.sessionId.slice(0, 12)}.pdf"`
       );
       res.send(pdfBuffer);
-    } catch {
+    } catch (error) {
+      console.error('Report PDF generation failed:', error);
       res.status(500).json({ error: 'Failed to generate Wage Dispute Report PDF.' });
     }
   });
@@ -641,7 +644,8 @@ export function createApiRouter(cfg: AppConfig, store: SessionStore) {
         `attachment; filename="KaamKaHisab_Draft_Complaint_${session.sessionId.slice(0, 12)}.pdf"`
       );
       res.send(pdfBuffer);
-    } catch {
+    } catch (error) {
+      console.error('Complaint PDF generation failed:', error);
       res.status(500).json({ error: 'Failed to generate Draft Complaint PDF.' });
     }
   });

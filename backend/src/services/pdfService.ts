@@ -4,11 +4,52 @@ import { calculateWages, formatInr } from '../engine/wageCalculator.js';
 import { generateDisputeIntelligence } from '../engine/disputeIntelligence.js';
 import { generateComplaintDraft } from '../engine/complaintGenerator.js';
 import { getGovernmentGuidance } from '../engine/governmentGuidance.js';
+import path from 'path';
+import fs from 'fs';
+import type { Language } from '../../../shared/types.js';
 
-function addSectionHeader(doc: PDFKit.PDFDocument, title: string) {
+function configureUnicodeFont(doc: PDFKit.PDFDocument, language: Language): { regular: string; bold: string } {
+  const fontDirCandidates = [
+    path.resolve(process.cwd(), 'fonts'),
+    path.resolve(process.cwd(), 'backend/fonts'),
+  ];
+  const fontDir = fontDirCandidates.find((dir) => fs.existsSync(path.join(dir, 'NotoSans-Regular.ttf'))) || fontDirCandidates[0];
+  const fontNames: Record<Language, { regular: string; bold: string }> = {
+    en: { regular: 'NotoSans-Regular.ttf', bold: 'NotoSans-Bold.ttf' },
+    hinglish: { regular: 'NotoSans-Regular.ttf', bold: 'NotoSans-Bold.ttf' },
+    hi: { regular: 'NotoSansDevanagari-Regular.ttf', bold: 'NotoSansDevanagari-Bold.ttf' },
+    sa: { regular: 'NotoSansDevanagari-Regular.ttf', bold: 'NotoSansDevanagari-Bold.ttf' },
+    te: { regular: 'NotoSansTelugu-Regular.ttf', bold: 'NotoSansTelugu-Bold.ttf' },
+    or: { regular: 'NotoSansOriya-Regular.ttf', bold: 'NotoSansOriya-Bold.ttf' },
+    bn: { regular: 'NotoSansBengali-Regular.ttf', bold: 'NotoSansBengali-Bold.ttf' },
+    as: { regular: 'NotoSansBengali-Regular.ttf', bold: 'NotoSansBengali-Bold.ttf' },
+    ta: { regular: 'NotoSansTamil-Regular.ttf', bold: 'NotoSansTamil-Bold.ttf' },
+    kn: { regular: 'NotoSansKannada-Regular.ttf', bold: 'NotoSansKannada-Bold.ttf' },
+    ml: { regular: 'NotoSansMalayalam-Regular.ttf', bold: 'NotoSansMalayalam-Bold.ttf' },
+    mr: { regular: 'NotoSansDevanagari-Regular.ttf', bold: 'NotoSansDevanagari-Bold.ttf' },
+    gu: { regular: 'NotoSansGujarati-Regular.ttf', bold: 'NotoSansGujarati-Bold.ttf' },
+    pa: { regular: 'NotoSansGurmukhi-Regular.ttf', bold: 'NotoSansGurmukhi-Bold.ttf' },
+    ur: { regular: 'NotoSansArabic-Regular.ttf', bold: 'NotoSansArabic-Bold.ttf' },
+  };
+  const fonts = fontNames[language] || fontNames.en;
+  const regularPath = path.join(fontDir, fonts.regular);
+  const boldPath = path.join(fontDir, fonts.bold);
+  if (fs.existsSync(regularPath) && fs.existsSync(boldPath)) {
+    doc.registerFont('NotoRegular', regularPath);
+    doc.registerFont('NotoBold', boldPath);
+    return { regular: 'NotoRegular', bold: 'NotoBold' };
+  }
+  return { regular: 'Helvetica', bold: 'Helvetica-Bold' };
+}
+
+function addSectionHeader(
+  doc: PDFKit.PDFDocument,
+  title: string,
+  fonts: { regular: string; bold: string } = { regular: 'Helvetica', bold: 'Helvetica-Bold' }
+) {
   doc.moveDown(0.7);
   doc
-    .font('Helvetica-Bold')
+    .font(fonts.bold)
     .fontSize(12)
     .fillColor('#0F294A')
     .text(title);
@@ -19,7 +60,7 @@ function addSectionHeader(doc: PDFKit.PDFDocument, title: string) {
     .lineWidth(0.8)
     .stroke();
   doc.moveDown(0.4);
-  doc.font('Helvetica').fontSize(10).fillColor('#1E293B');
+  doc.font(fonts.regular).fontSize(10).fillColor('#1E293B');
 }
 
 export async function generateDisputeReportPdf(session: SessionState): Promise<Buffer> {
@@ -29,6 +70,8 @@ export async function generateDisputeReportPdf(session: SessionState): Promise<B
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 50 });
+    const unicodeFonts = configureUnicodeFont(doc, session.language);
+    doc.font(unicodeFonts.regular);
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
@@ -61,7 +104,7 @@ export async function generateDisputeReportPdf(session: SessionState): Promise<B
       doc.moveDown(0.4);
     }
 
-    addSectionHeader(doc, '1. Worker & Employment Details (Worker-Reported)');
+    addSectionHeader(doc, '1. Worker & Employment Details (Worker-Reported)', unicodeFonts);
     const wi = session.workerInfo;
     doc.text(`Worker Name / Identifier: ${wi.name || 'Not provided'}`);
     doc.text(`Type of Work: ${wi.workType || 'Not provided'}`);
@@ -158,6 +201,7 @@ export async function generateComplaintPdf(session: SessionState): Promise<Buffe
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 50 });
+    const unicodeFonts = configureUnicodeFont(doc, session.language);
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
@@ -176,9 +220,14 @@ export async function generateComplaintPdf(session: SessionState): Promise<Buffe
       .text('DRAFT DOCUMENT — REQUIRES WORKER REVIEW & SIGNATURE BEFORE SUBMISSION', 50, 46);
 
     doc.y = 92;
-    doc.font('Helvetica').fontSize(10).fillColor('#1E293B').text(draft.englishDraft, {
+    doc.font(unicodeFonts.regular).fontSize(10).fillColor('#1E293B').text(
+      session.language === 'en' || session.language === 'hinglish'
+        ? draft.englishDraft
+        : `${draft.localizedDraft}\n\n${draft.englishDraft}`,
+      {
       lineGap: 3,
-    });
+      }
+    );
 
     doc.end();
   });

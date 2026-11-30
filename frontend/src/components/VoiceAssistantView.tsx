@@ -138,11 +138,10 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                 <select
                   aria-label="Speech recognition locale"
                   value={voice.recognitionLocale}
-                  onChange={(e) => voice.setRecognitionLocale(e.target.value as 'en-IN' | 'hi-IN')}
+                  onChange={(e) => voice.setRecognitionLocale(e.target.value)}
                   className="bg-slate-900/70 text-xs text-white border border-white/20 rounded-lg px-2.5 py-1.5"
                 >
-                  <option value="en-IN">Mic: en-IN (English / Hinglish)</option>
-                  <option value="hi-IN">Mic: hi-IN (Hindi)</option>
+                  <option value={voice.recognitionLocale}>{voice.recognitionLocale} ({language})</option>
                 </select>
               )}
 

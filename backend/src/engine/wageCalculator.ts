@@ -1,11 +1,13 @@
 import type {
   CalculationStep,
+  Language,
   PaymentRecord,
   WageCalculationResult,
   WageFrequency,
   WageRateSegment,
   WorkerInfo,
 } from '../../../shared/types.js';
+import { getBackendTranslations, tpl } from '../utils/translations.js';
 
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -32,8 +34,10 @@ export function computeEffectiveDailyRate(
 export function calculateWages(
   workerInfo: WorkerInfo,
   payments: PaymentRecord[],
-  rateSegments: WageRateSegment[] = []
+  rateSegments: WageRateSegment[] = [],
+  lang: Language = 'en'
 ): WageCalculationResult {
+  const t = getBackendTranslations(lang);
   const frequency: WageFrequency = workerInfo.wageFrequency || 'daily';
   const agreedWage = Math.max(0, Number(workerInfo.agreedWage) || 0);
   const standardDaysPerMonth =
@@ -87,8 +91,8 @@ export function calculateWages(
       expectedWages = roundCurrency(reportedWorkingDays * agreedWage);
       confirmedExpectedWages = roundCurrency(confirmedWorkingDays * agreedWage);
       steps.push({
-        label: 'Expected wages (Daily rate)',
-        formula: `${reportedWorkingDays} reported working days × ${formatInr(agreedWage)}/day`,
+        label: t.backend.calc.stepExpectedWages,
+        formula: `${reportedWorkingDays} ${t.common.days} × ${formatInr(agreedWage)} (${t.common.perDay})`,
         amount: expectedWages,
       });
     } else if (frequency === 'weekly') {
@@ -96,10 +100,10 @@ export function calculateWages(
       expectedWages = roundCurrency(exactWeeks * agreedWage);
       confirmedExpectedWages = roundCurrency((confirmedWorkingDays / 7) * agreedWage);
       steps.push({
-        label: 'Expected wages (Weekly rate, pro-rata)',
-        formula: `(${reportedWorkingDays} days ÷ 7 days/week) × ${formatInr(agreedWage)}/week`,
+        label: t.backend.calc.stepWeeklyRate,
+        formula: `(${reportedWorkingDays} ${t.common.days} ÷ 7) × ${formatInr(agreedWage)} (${t.common.perWeek})`,
         amount: expectedWages,
-        note: `Equivalent to ${formatInr(effectiveDailyRate)}/day`,
+        note: `${formatInr(effectiveDailyRate)} ${t.common.perDay}`,
       });
     } else {
       expectedWages = roundCurrency((reportedWorkingDays / standardDaysPerMonth) * agreedWage);
@@ -107,10 +111,10 @@ export function calculateWages(
         (confirmedWorkingDays / standardDaysPerMonth) * agreedWage
       );
       steps.push({
-        label: 'Expected wages (Monthly rate, pro-rata)',
-        formula: `(${reportedWorkingDays} days ÷ ${standardDaysPerMonth} working days/month) × ${formatInr(agreedWage)}/month`,
+        label: t.backend.calc.stepMonthlyRate,
+        formula: `(${reportedWorkingDays} ${t.common.days} ÷ ${standardDaysPerMonth}) × ${formatInr(agreedWage)} (${t.common.perMonth})`,
         amount: expectedWages,
-        note: `Calculated using ${standardDaysPerMonth} standard days/month (${formatInr(effectiveDailyRate)}/day). Adjust if your agreement used 30 calendar days.`,
+        note: `${formatInr(effectiveDailyRate)} ${t.common.perDay}`,
       });
     }
   }
@@ -137,17 +141,16 @@ export function calculateWages(
 
   if (validPayments.length > 0) {
     steps.push({
-      label: `Total payments & advances received (${validPayments.length} ${validPayments.length === 1 ? 'entry' : 'entries'})`,
+      label: `${t.backend.calc.stepPayments} (${validPayments.length})`,
       formula: validPayments
         .map((p) => `${formatInr(p.amount)} (${p.type})`)
         .join(' + '),
       amount: -totalPaymentsReported,
-      note: 'Includes partial payments and advances reported by worker or confirmed from evidence.',
     });
   } else {
     steps.push({
-      label: 'Total payments received',
-      formula: '₹0 reported received',
+      label: t.backend.calc.stepPayments,
+      formula: '₹0',
       amount: 0,
     });
   }
@@ -162,25 +165,23 @@ export function calculateWages(
     if (netDiff >= 0) {
       potentialUnpaidWages = netDiff;
       steps.push({
-        label: 'Potential unpaid wages',
-        formula: `${formatInr(expectedWages)} Expected − ${formatInr(totalPaymentsReported)} Received`,
+        label: t.backend.calc.stepUnpaid,
+        formula: `${formatInr(expectedWages)} − ${formatInr(totalPaymentsReported)}`,
         amount: potentialUnpaidWages,
-        note:
-          estimatedOrUnverifiedDays > 0
-            ? `Note: Includes ${estimatedOrUnverifiedDays} day(s) marked uncertain/unverified.`
-            : 'Based on worker-reported figures.',
       });
     } else {
       // Never produce a negative unpaid wage claim
       potentialUnpaidWages = 0;
       hasOverpaymentDiscrepancy = true;
       overpaymentOrDiscrepancy = roundCurrency(totalPaymentsReported - expectedWages);
-      discrepancyExplanation =
-        `Reported payments (${formatInr(totalPaymentsReported)}) exceed the calculated expected wages (${formatInr(expectedWages)}) by ${formatInr(overpaymentOrDiscrepancy)}. ` +
-        `This may indicate unrecorded extra working days, overtime, an advance for future work, a different agreed wage rate, or duplicate payment entries.`;
+      discrepancyExplanation = tpl(t.backend.calc.discrepancyExplanation, {
+        paid: formatInr(totalPaymentsReported),
+        expected: formatInr(expectedWages),
+        diff: formatInr(overpaymentOrDiscrepancy),
+      });
       steps.push({
-        label: 'Payment surplus / discrepancy detected',
-        formula: `${formatInr(totalPaymentsReported)} Received − ${formatInr(expectedWages)} Expected`,
+        label: t.backend.calc.stepSurplus,
+        formula: `${formatInr(totalPaymentsReported)} − ${formatInr(expectedWages)}`,
         amount: overpaymentOrDiscrepancy,
         note: discrepancyExplanation,
       });
@@ -189,15 +190,13 @@ export function calculateWages(
   }
 
   if (estimatedOrUnverifiedDays > 0) {
-    warnings.push(
-      `${estimatedOrUnverifiedDays} of ${reportedWorkingDays} working days are marked uncertain or unverified. Confirm attendance records before making a final claim.`
-    );
+    warnings.push(t.backend.calc.warningUncertain);
   }
   if (agreedWage === 0) {
-    warnings.push('Agreed wage rate is missing. Enter or speak the agreed wage to compute expected earnings.');
+    warnings.push(t.backend.calc.warningNoWage);
   }
   if (reportedWorkingDays === 0 && rateSegments.length === 0) {
-    warnings.push('Number of working days is missing. Enter or speak the days worked to compute expected earnings.');
+    warnings.push(t.backend.calc.warningNoDays);
   }
 
   const isCompleteForCalculation =

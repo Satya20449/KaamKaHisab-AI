@@ -1,103 +1,102 @@
 import type { Language } from '../types.ts';
+import en from '../../../shared/translations/en.json';
+import hi from '../../../shared/translations/hi.json';
+import te from '../../../shared/translations/te.json';
+import or from '../../../shared/translations/or.json';
+import bn from '../../../shared/translations/bn.json';
+import ta from '../../../shared/translations/ta.json';
+import kn from '../../../shared/translations/kn.json';
+import ml from '../../../shared/translations/ml.json';
+import mr from '../../../shared/translations/mr.json';
+import gu from '../../../shared/translations/gu.json';
+import pa from '../../../shared/translations/pa.json';
+import ur from '../../../shared/translations/ur.json';
+import as from '../../../shared/translations/as.json';
+import sa from '../../../shared/translations/sa.json';
 
-export const UI_COPY: Record<
-  Language,
-  {
-    brand: string;
-    officialTitle: string;
-    tagline: string;
-    nav: {
-      home: string;
-      assistant: string;
-      assessment: string;
-      evidence: string;
-      analysis: string;
-      complaint: string;
-      reports: string;
-    };
-    resetSession: string;
-    startAssessmentBtn: string;
-    tryDemoBtn: string;
-    welcomeDesc: string;
-    whoWeServeTitle: string;
-    privacyTitle: string;
-    privacyBody: string;
-    micPromptTitle: string;
-    micPromptSubtitle: string;
-    speakNow: string;
-    stopListening: string;
-    listeningLabel: string;
-    processingLabel: string;
-    sendText: string;
-    editTranscriptHint: string;
-    ttsOn: string;
-    ttsOff: string;
-  }
-> = {
-  en: {
-    brand: 'KaamKaHisab AI',
-    officialTitle: 'KaamKaHisab AI – Secure, Multilingual Wage Protection and Dispute Intelligence Platform',
-    tagline: 'Your Work. Your Wages. Your Rights. Just Speak.',
-    nav: {
-      home: 'Home',
-      assistant: 'Voice Assistant',
-      assessment: 'Wage Assessment',
-      evidence: 'Evidence Centre',
-      analysis: 'Dispute Analysis',
-      complaint: 'Complaint Generator',
-      reports: 'Reports',
-    },
-    resetSession: 'Clear Session',
-    startAssessmentBtn: 'Start Your Wage Assessment',
-    tryDemoBtn: 'Explore Sample Demo (Ramesh)',
-    welcomeDesc:
-      'Explain your work, agreed wages, days worked, and payments received simply by speaking in English or Hinglish. KaamKaHisab AI calculates potential unpaid wages, organizes your screenshots and receipts, identifies missing proof, and prepares a clear draft complaint and PDF report.',
-    whoWeServeTitle: 'Built for India’s Informal & Daily-Wage Workforce',
-    privacyTitle: 'Privacy & Responsible Assistance',
-    privacyBody:
-      'Do NOT share Aadhaar numbers, bank passwords, PINs, or OTPs. KaamKaHisab AI is a calculation and preparation tool — NOT a government authority, lawyer, or automatic filing system. It distinguishes reported facts from unverified allegations.',
-    micPromptTitle: 'Just Tap the Mic & Speak Naturally',
-    micPromptSubtitle: 'Speak in English or Hinglish. You can edit any transcription before or after sending.',
-    speakNow: 'Tap to Speak',
-    stopListening: 'Stop Recording',
-    listeningLabel: 'Listening... Speak clearly into your microphone',
-    processingLabel: 'Analyzing your response & updating calculation...',
-    sendText: 'Send',
-    editTranscriptHint: 'You can review or edit what was heard above before sending.',
-    ttsOn: 'Voice Reply On',
-    ttsOff: 'Voice Reply Muted',
-  },
-  hinglish: {
-    brand: 'KaamKaHisab AI',
-    officialTitle: 'KaamKaHisab AI – Secure, Multilingual Wage Protection and Dispute Intelligence Platform',
-    tagline: 'Aapka Kaam. Aapki Mazdoori. Aapka Haq. Bas Boliye.',
-    nav: {
-      home: 'Home',
-      assistant: 'Voice Assistant',
-      assessment: 'Wage Hisab',
-      evidence: 'Saboot Centre',
-      analysis: 'Dispute Analysis',
-      complaint: 'Shikayat Draft',
-      reports: 'PDF Report',
-    },
-    resetSession: 'Session Saaf Karein',
-    startAssessmentBtn: 'Apna Wage Assessment Shuru Karein',
-    tryDemoBtn: 'Sample Demo Dekhein (Ramesh)',
-    welcomeDesc:
-      'English ya Hinglish mein bas bolkar batayein — aapne kya kaam kiya, kitni mazdoori tay hui thi, kitne din kaam kiya aur kitne paise mile. KaamKaHisab AI aapka hisab nikalta hai, screenshots aur receipts sajata hai, aur shikayat draft tatha PDF report taiyar karta hai.',
-    whoWeServeTitle: 'Bharat ke Asangathit aur Rozgar Mazdooron ke Liye',
-    privacyTitle: 'Suraksha aur Zimmedar Jankari',
-    privacyBody:
-      'Apna Aadhaar number, bank password, PIN ya OTP kabhi share na karein. KaamKaHisab AI sirf hisab aur taiyari mein madad karta hai — yeh koi sarkari adhikari ya vakeel nahi hai aur apne aap shikayat darj nahi karta.',
-    micPromptTitle: 'Bas Mic Dabaiye aur Apni Baat Boliye',
-    micPromptSubtitle: 'Hinglish ya English mein bolein. Bhejne se pehle ya baad mein likha hua text badal sakte hain.',
-    speakNow: 'Bolne ke Liye Dabaiye',
-    stopListening: 'Recording Rokein',
-    listeningLabel: 'Sun raha hoon... Apne mic mein saaf bolein',
-    processingLabel: 'Aapki baat samajh kar hisab update ho raha hai...',
-    sendText: 'Bhejein',
-    editTranscriptHint: 'Bhejne se pehle upar likhi baat ko check ya edit kar sakte hain.',
-    ttsOn: 'Awaaz Jawab Chalu',
-    ttsOff: 'Awaaz Band',
-  },
+type TranslationFile = typeof en;
+type LegacyUiCopy = {
+  brand: string;
+  officialTitle: string;
+  tagline: string;
+  nav: { home: string; assistant: string; assessment: string; evidence: string; analysis: string; complaint: string; reports: string };
+  resetSession: string;
+  startAssessmentBtn: string;
+  tryDemoBtn: string;
+  welcomeDesc: string;
+  whoWeServeTitle: string;
+  privacyTitle: string;
+  privacyBody: string;
+  micPromptTitle: string;
+  micPromptSubtitle: string;
+  speakNow: string;
+  stopListening: string;
+  listeningLabel: string;
+  processingLabel: string;
+  sendText: string;
+  editTranscriptHint: string;
+  ttsOn: string;
+  ttsOff: string;
+};
+
+function toLegacy(t: TranslationFile): LegacyUiCopy {
+  return {
+    brand: t.common.brand,
+    officialTitle: t.common.officialTitle,
+    tagline: t.common.tagline,
+    nav: t.nav,
+    resetSession: t.common.clearSession,
+    startAssessmentBtn: t.welcome.startAssessmentBtn,
+    tryDemoBtn: t.welcome.tryDemoBtn,
+    welcomeDesc: t.welcome.desc,
+    whoWeServeTitle: t.welcome.whoWeServeTitle,
+    privacyTitle: t.welcome.privacyTitle,
+    privacyBody: t.welcome.privacyBody,
+    micPromptTitle: t.welcome.micCardTitle,
+    micPromptSubtitle: t.welcome.micCardSub,
+    speakNow: t.voice.speakNow,
+    stopListening: t.voice.stopListening,
+    listeningLabel: t.voice.listeningLabel,
+    processingLabel: t.voice.processingLabel,
+    sendText: t.voice.sendText,
+    editTranscriptHint: t.voice.editTranscriptHint,
+    ttsOn: t.voice.ttsOn,
+    ttsOff: t.voice.ttsOff,
+  };
+}
+
+export const TRANSLATIONS: Record<Language, TranslationFile> = {
+  en,
+  hinglish: en,
+  hi,
+  te,
+  or,
+  bn,
+  ta,
+  kn,
+  ml,
+  mr,
+  gu,
+  pa,
+  ur,
+  as,
+  sa,
+};
+
+export const UI_COPY: Record<Language, LegacyUiCopy> = {
+  en: toLegacy(en),
+  hinglish: toLegacy(en),
+  hi: toLegacy(hi),
+  te: toLegacy(te),
+  or: toLegacy(or),
+  bn: toLegacy(bn),
+  ta: toLegacy(ta),
+  kn: toLegacy(kn),
+  ml: toLegacy(ml),
+  mr: toLegacy(mr),
+  gu: toLegacy(gu),
+  pa: toLegacy(pa),
+  ur: toLegacy(ur),
+  as: toLegacy(as),
+  sa: toLegacy(sa),
 };

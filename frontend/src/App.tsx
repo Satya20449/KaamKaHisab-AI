@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { AppSection } from './types.ts';
 import { useSession } from './hooks/useSession.ts';
@@ -24,6 +24,12 @@ export function App() {
     refreshSession,
   } = useSession();
   const [activeSection, setActiveSection] = useState<AppSection>('home');
+
+  useEffect(() => {
+    const dir = language === 'ur' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    document.documentElement.dir = dir;
+  }, [language]);
 
   const handleStartAssessment = () => {
     setActiveSection('assistant');

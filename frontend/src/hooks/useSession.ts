@@ -9,7 +9,8 @@ export function useSession() {
   const [bundle, setBundle] = useState<SessionBundle | null>(null);
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = sessionStorage.getItem(STORAGE_LANG) || localStorage.getItem(STORAGE_LANG);
-    return saved === 'hinglish' ? 'hinglish' : 'en';
+    const supported = ['hinglish','en','hi','te','or','bn','ta','kn','ml','mr','gu','pa','ur','as','sa'];
+    return (supported.includes(saved || '') ? saved : 'en') as Language;
   });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);

@@ -1,4 +1,28 @@
-export type Language = 'en' | 'hinglish';
+export type Language =
+  | 'hinglish'
+  | 'en'
+  | 'hi'
+  | 'te'
+  | 'or'
+  | 'bn'
+  | 'ta'
+  | 'kn'
+  | 'ml'
+  | 'mr'
+  | 'gu'
+  | 'pa'
+  | 'ur'
+  | 'as'
+  | 'sa';
+
+export interface LanguageMeta {
+  code: Language;
+  name: string;
+  nativeName: string;
+  locale: string;
+  dir: 'ltr' | 'rtl';
+  sttBrowserSupport: 'supported' | 'limited';
+}
 
 export type WageFrequency = 'daily' | 'weekly' | 'monthly';
 
@@ -130,9 +154,9 @@ export type ChecklistStatus = 'available' | 'missing' | 'needs_verification';
 export interface ChecklistItem {
   id: string;
   title: string;
-  titleHinglish: string;
+  titleHinglish?: string;
   description: string;
-  descriptionHinglish: string;
+  descriptionHinglish?: string;
   status: ChecklistStatus;
   priority: 'high' | 'medium' | 'low';
   relatedEvidenceCategories: EvidenceCategory[];
@@ -170,8 +194,10 @@ export interface ComplaintDraft {
   isDraft: true;
   requiresWorkerReview: true;
   generatedAt: string;
+  language: Language;
   subject: string;
   englishDraft: string;
+  localizedDraft: string;
   hinglishExplanation: string;
   potentialOutstandingAmount: number;
   evidenceList: string[];
@@ -184,13 +210,13 @@ export interface GrievanceChannel {
   authority: string;
   url?: string;
   description: string;
-  descriptionHinglish: string;
+  descriptionHinglish?: string;
   whenApplicable: string;
 }
 
 export interface GovernmentGuidance {
   disclaimer: string;
-  disclaimerHinglish: string;
+  disclaimerHinglish?: string;
   channels: GrievanceChannel[];
   preparationReminders: string[];
 }

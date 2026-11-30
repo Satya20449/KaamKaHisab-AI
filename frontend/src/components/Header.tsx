@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AppSection, Language, SessionBundle } from '../types.ts';
 import { UI_COPY } from '../utils/i18n.ts';
+import { SUPPORTED_LANGUAGES } from '../../../shared/languages.ts';
 
 interface HeaderProps {
   activeSection: AppSection;
@@ -88,37 +89,22 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {/* Language Toggle */}
-          <div
-            className="inline-flex items-center bg-slate-800/90 rounded-lg p-0.5 border border-slate-600"
-            role="group"
-            aria-label="Language selector"
-          >
-            <span className="px-2 text-slate-300 hidden sm:inline">
-              <Languages className="w-3.5 h-3.5" />
-            </span>
-            <button
-              type="button"
-              onClick={() => onChangeLanguage('en')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer ${
-                language === 'en'
-                  ? 'bg-teal-500 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
+          <label className="inline-flex items-center gap-1.5 bg-slate-800/90 rounded-lg px-2 border border-slate-600">
+            <Languages className="w-3.5 h-3.5 text-slate-300" />
+            <span className="sr-only">Language</span>
+            <select
+              value={language === 'hinglish' ? 'hi' : language}
+              onChange={(e) => onChangeLanguage(e.target.value as Language)}
+              aria-label="Language selector"
+              className="max-w-[9rem] bg-slate-800 text-white text-xs font-medium rounded-md px-2 py-1.5 cursor-pointer"
             >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeLanguage('hinglish')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer ${
-                language === 'hinglish'
-                  ? 'bg-teal-500 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Hinglish
-            </button>
-          </div>
+              {SUPPORTED_LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.nativeName} — {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <button
             type="button"

@@ -18,6 +18,7 @@ ENV START_SERVER=true
 COPY --from=builder /app/backend/package*.json ./
 RUN npm ci --omit=dev
 COPY --from=builder /app/backend/dist ./dist
+COPY backend/fonts ./fonts
 
 RUN mkdir -p /app/backend/data /app/backend/uploads
 EXPOSE 4000

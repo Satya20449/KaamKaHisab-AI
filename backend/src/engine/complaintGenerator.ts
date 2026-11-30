@@ -1,9 +1,12 @@
 import type { ComplaintDraft, SessionState } from '../../../shared/types.js';
 import { calculateWages, formatInr } from './wageCalculator.js';
+import { getBackendTranslations, tpl } from '../utils/translations.js';
 
 export function generateComplaintDraft(session: SessionState): ComplaintDraft {
   const { workerInfo, payments, evidence } = session;
-  const calc = calculateWages(workerInfo, payments, session.rateSegments);
+  const calc = calculateWages(workerInfo, payments, session.rateSegments, session.language);
+  const t = getBackendTranslations(session.language);
+  const c = t.backend.complaint;
 
   const workerName = workerInfo.name || '[Worker Name]';
   const workType = workerInfo.workType || '[Type of Work]';
@@ -36,7 +39,7 @@ export function generateComplaintDraft(session: SessionState): ComplaintDraft {
           .join('\n')
       : '  - ₹0 reported received so far.';
 
-  const subject = `Request for Payment of Pending Wages – ${workerName} (${workType} at ${workLocation})`;
+  const subject = `${c.subjectPrefix} – ${workerName} (${workType} at ${workLocation})`;
 
   const outstandingLine = calc.hasOverpaymentDiscrepancy
     ? `Note: Reported payments (${formatInr(calc.totalPaymentsReported)}) currently exceed calculated expected wages (${formatInr(calc.expectedWages)}); worker should clarify records before submitting a monetary claim.`
@@ -117,8 +120,18 @@ Zaroori Salah: Print karne ya online upload karne se pehle apna phone number aur
     isDraft: true,
     requiresWorkerReview: true,
     generatedAt: new Date().toISOString(),
+    language: session.language,
     subject,
     englishDraft,
+    localizedDraft: `${c.explanationHeader}\n\n${tpl(c.explanationBody, {
+      name: workerName,
+      workType,
+      location: workLocation,
+      employerName,
+      expected: formatInr(calc.expectedWages),
+      paid: formatInr(calc.totalPaymentsReported),
+      unpaid: formatInr(calc.potentialUnpaidWages),
+    })}`,
     hinglishExplanation,
     potentialOutstandingAmount: calc.potentialUnpaidWages,
     evidenceList,

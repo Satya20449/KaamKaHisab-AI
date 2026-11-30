@@ -234,7 +234,7 @@ KaamKaHisab/
 
 ## 8. Quick Start – Local Development
 
-**Prerequisites:** Node.js v20+, npm v9+
+**Prerequisites:** Node.js v22+, npm v10+
 
 ```bash
 # 1. Clone the repository
@@ -261,6 +261,13 @@ npm --prefix frontend run dev
 # http://localhost:5173
 ```
 
+For memory-heavy builds on Windows if Node reports heap exhaustion:
+
+```powershell
+$env:NODE_OPTIONS="--max-old-space-size=8192"
+npm run build
+```
+
 ---
 
 ## 9. Docker Compose Instructions
@@ -269,20 +276,20 @@ npm --prefix frontend run dev
 
 ```bash
 # Build and start both services
-docker-compose up --build
+docker compose up --build
 
 # Or run in background
-docker-compose up --build -d
+docker compose up --build -d
 
 # Access the application
 # Frontend: http://localhost:3000
 # Backend API: http://localhost:4000/api/health
 
 # Stop all services
-docker-compose down
+docker compose down
 
 # Stop and remove all data volumes (full reset)
-docker-compose down -v
+docker compose down -v
 ```
 
 **What runs:**
