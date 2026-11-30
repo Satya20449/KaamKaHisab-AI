@@ -1,0 +1,13 @@
+{
+  "name": "kaamkahisab-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KaamKaHisab AI – Secure, Multilingual Wage Protection and Dispute Intelligence Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test"
+  }
+}

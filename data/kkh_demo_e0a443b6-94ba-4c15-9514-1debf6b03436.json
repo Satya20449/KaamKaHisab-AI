@@ -1,0 +1,209 @@
+{
+  "sessionId": "kkh_demo_e0a443b6-94ba-4c15-9514-1debf6b03436",
+  "createdAt": "2026-11-30T16:35:31.768Z",
+  "updatedAt": "2026-11-30T16:35:31.769Z",
+  "language": "en",
+  "isDemoMode": true,
+  "demoBannerText": "SAMPLE / DEMO MODE (Fictional Scenario): Showing fictional data for \"Ramesh\" to demonstrate KaamKaHisab AI. Never treat sample data as a verified worker claim.",
+  "workerInfo": {
+    "name": "Ramesh (Sample Worker)",
+    "workType": "Construction work",
+    "employerName": "Mahendra Verma (Sample Contractor)",
+    "workLocation": "Sector 45 Construction Site, Gurugram",
+    "startDate": "2026-10-01",
+    "endDate": "2026-10-30",
+    "isOngoing": false,
+    "agreedWage": 600,
+    "wageFrequency": "daily",
+    "standardDaysPerMonth": 26,
+    "reportedWorkingDays": 26,
+    "confirmedWorkingDays": 26,
+    "nonWorkingDays": 4,
+    "hasUncertainAttendance": false,
+    "hasPaymentReceipt": false,
+    "hasSupportingMessages": true,
+    "lastPaymentDate": "2026-10-20",
+    "disputeNotes": "Contractor promised full settlement at month end, paid ₹10,000 in two instalments, ₹5,600 pending."
+  },
+  "payments": [
+    {
+      "id": "demo_pay_1",
+      "amount": 4000,
+      "date": "2026-10-10",
+      "method": "cash",
+      "type": "advance",
+      "note": "Mid-month cash advance (Sample)",
+      "source": "demo",
+      "verifiedByWorker": true
+    },
+    {
+      "id": "demo_pay_2",
+      "amount": 6000,
+      "date": "2026-10-20",
+      "method": "upi",
+      "type": "partial",
+      "note": "UPI transfer via contractor phone (Sample)",
+      "source": "demo",
+      "verifiedByWorker": true
+    }
+  ],
+  "rateSegments": [],
+  "evidence": [
+    {
+      "id": "demo_ev_1",
+      "originalName": "sample_upi_payment_6000.png",
+      "mimeType": "image/png",
+      "sizeBytes": 42180,
+      "uploadedAt": "2026-11-30T16:35:31.768Z",
+      "category": "payment_screenshot",
+      "status": "user_confirmed",
+      "ocrEngine": "tesseract-local",
+      "ocrConfidence": 88,
+      "extracted": {
+        "amount": 6000,
+        "date": "2026-10-20",
+        "referenceId": "UPI/429418820194",
+        "senderOrReceiver": "Mahendra Verma -> Ramesh",
+        "paymentAppOrBank": "UPI",
+        "rawTextSnippet": "Paid ₹6,000 to Ramesh on 20 Oct 2026. UPI Ref: 429418820194 (Sample)"
+      },
+      "workerNotes": "Fictional sample UPI screenshot for demonstration.",
+      "includeInPayments": false
+    }
+  ],
+  "checklist": [
+    {
+      "id": "chk_payment_upi",
+      "title": "Bank or UPI Transaction Records",
+      "titleHinglish": "Bank ya UPI payment ke screenshot / statement",
+      "description": "Screenshots or bank passbook entries showing partial payments, advances, or zero recent credits.",
+      "descriptionHinglish": "GPay, PhonePe, Paytm ya bank passbook ka record jisse mile hue paise aur tareekh dikhe.",
+      "status": "available",
+      "priority": "high",
+      "relatedEvidenceCategories": [
+        "payment_screenshot"
+      ]
+    },
+    {
+      "id": "chk_attendance",
+      "title": "Attendance Records / Diary Notes",
+      "titleHinglish": "Haziri register ya dinon ka likhit hisab",
+      "description": "Site muster roll photo, supervisor card, pocket diary, or calendar marking days worked and days off.",
+      "descriptionHinglish": "Site ka haziri card, diary mein likhe din, ya calendar jahan kaam aur chutti ke din likhe hon.",
+      "status": "needs_verification",
+      "priority": "high",
+      "relatedEvidenceCategories": [
+        "attendance_record"
+      ]
+    },
+    {
+      "id": "chk_payment_receipt",
+      "title": "Written Payment Receipts / Vouchers",
+      "titleHinglish": "Thekedar ki di hui payment parchi / receipt",
+      "description": "Any signed slip, cash voucher, or wage note issued by the contractor or employer.",
+      "descriptionHinglish": "Thekedar ya malik dwara di gayi koi bhi likhit parchi ya voucher.",
+      "status": "missing",
+      "priority": "medium",
+      "relatedEvidenceCategories": [
+        "receipt"
+      ]
+    },
+    {
+      "id": "chk_whatsapp",
+      "title": "WhatsApp / SMS Conversations",
+      "titleHinglish": "WhatsApp chat, voice note ya SMS",
+      "description": "Messages discussing wage rates, work dates, pending dues, or contractor promises.",
+      "descriptionHinglish": "WhatsApp ya SMS par hui baat jisme dihadi, kaam ki tareekh ya baki paise ka zikr ho.",
+      "status": "needs_verification",
+      "priority": "high",
+      "relatedEvidenceCategories": [
+        "whatsapp_chat"
+      ]
+    },
+    {
+      "id": "chk_agreement",
+      "title": "Work Agreement / Rate Confirmation",
+      "titleHinglish": "Kaam aur mazdoori tay hone ka saboot",
+      "description": "Written note, job message, or site pass confirming the agreed wage rate and frequency.",
+      "descriptionHinglish": "Koi message, card ya likhit baat jisse tay hui mazdoori (rate) ki pushti ho.",
+      "status": "missing",
+      "priority": "medium",
+      "relatedEvidenceCategories": [
+        "work_agreement"
+      ]
+    },
+    {
+      "id": "chk_contractor_details",
+      "title": "Employer / Contractor Identification",
+      "titleHinglish": "Thekedar ya malik ka naam, phone aur site pata",
+      "description": "Full name, phone number, or company/site address of the person or firm that engaged you.",
+      "descriptionHinglish": "Jisne kaam par rakha uska poora naam, mobile number, ya kaam ki jagah ka sahi pata.",
+      "status": "needs_verification",
+      "priority": "high",
+      "relatedEvidenceCategories": [
+        "other"
+      ]
+    },
+    {
+      "id": "chk_witness",
+      "title": "Co-worker / Witness Information",
+      "titleHinglish": "Saathi mazdoor (gawah) ki jankari",
+      "description": "Names or willingness of fellow workers who worked on the same site and know your attendance/rate.",
+      "descriptionHinglish": "Saath kaam karne wale kisi mazdoor ka naam jo aapke kaam aur haziri ki gawahi de sake.",
+      "status": "missing",
+      "priority": "medium",
+      "relatedEvidenceCategories": [
+        "other"
+      ]
+    },
+    {
+      "id": "chk_completion",
+      "title": "Work Completion / Site Proof",
+      "titleHinglish": "Kaam poora hone ya work site ki photo",
+      "description": "Site photos, gate passes, or supervisor sign-off showing your presence and completed work.",
+      "descriptionHinglish": "Work site ki photo, gate pass, ya kaam poora hone ka koi nishan.",
+      "status": "missing",
+      "priority": "low",
+      "relatedEvidenceCategories": [
+        "other"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "demo_msg_1",
+      "role": "assistant",
+      "text": "Welcome to Sample Demo Mode! Below is a fictional demonstration for Ramesh (Construction worker, ₹600/day, 26 days, ₹10,000 paid). You can continue speaking, upload files, or inspect the report.",
+      "language": "en",
+      "timestamp": "2026-11-30T16:35:31.768Z"
+    },
+    {
+      "id": "demo_msg_2",
+      "role": "user",
+      "text": "My name is Ramesh. I worked 26 days at a construction site at ₹600 per day, but I have only received ₹10,000 so far.",
+      "language": "en",
+      "timestamp": "2026-11-30T16:35:31.768Z",
+      "extractedFields": [
+        "name",
+        "workType",
+        "reportedWorkingDays",
+        "agreedWage",
+        "payments"
+      ]
+    },
+    {
+      "id": "demo_msg_3",
+      "role": "assistant",
+      "text": "I have noted this: 26 days × ₹600/day = ₹15,600 expected wages, minus ₹10,000 received = ₹5,600 potential unpaid wages. You can review the Evidence Centre, Dispute Analysis, Draft Complaint, or download the PDF Report.",
+      "language": "en",
+      "timestamp": "2026-11-30T16:35:31.768Z"
+    }
+  ],
+  "currentSlot": "completed",
+  "aiStatus": {
+    "providerConfigured": false,
+    "providerName": "none",
+    "mode": "local-deterministic",
+    "notice": "API key not configured — running in 100% local rule-based and deterministic mode."
+  }
+}

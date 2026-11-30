@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: kaamkahisab-backend
+    restart: unless-stopped
+    environment:
+      PORT: "4000"
+      NODE_ENV: "production"
+      CORS_ORIGIN: "http://localhost:3000,http://localhost:5173"
+      MAX_UPLOAD_SIZE_MB: "10"
+      AI_PROVIDER: "${AI_PROVIDER:-none}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      AI_MODEL: "${AI_MODEL:-}"
+    ports:
+      - "4000:4000"
+    volumes:
+      - kaamkahisab_data:/app/backend/data
+      - kaamkahisab_uploads:/app/backend/uploads
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: kaamkahisab-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  kaamkahisab_data:
+  kaamkahisab_uploads:
